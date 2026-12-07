@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SkillBridge – Learn Together, Teach Together</title>
+<style>
+:root{--p:#5b4bdb;--b:#2f6bff;--bg:#f6f7fd;--c:#fff;--t:#1c1f3a;--m:#6b7090}
+@media(prefers-color-scheme:dark){:root{--bg:#12142a;--c:#1c1f3d;--t:#eceefe;--m:#9aa0c8}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--t)}
+nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:12px 20px;background:var(--c);box-shadow:0 2px 12px #0001;position:sticky;top:0;z-index:5}
+nav b{font-size:20px;background:linear-gradient(90deg,var(--b),var(--p));-webkit-background-clip:text;color:transparent;margin-right:auto}
+nav a{padding:8px 12px;border-radius:10px;color:var(--t);text-decoration:none;font-size:14px;cursor:pointer}nav a:hover{background:#5b4bdb22}
+main{max-width:1000px;margin:0 auto;padding:20px}
+.hero{background:linear-gradient(135deg,var(--b),var(--p));color:#fff;border-radius:20px;padding:40px 24px;text-align:center}
+.card{background:var(--c);border-radius:16px;padding:16px;box-shadow:0 4px 18px #0001;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #8884;background:var(--bg);color:var(--t);margin:4px 0;font:inherit}
+button{background:linear-gradient(90deg,var(--b),var(--p));color:#fff;border:0;padding:9px 16px;border-radius:10px;cursor:pointer;font:inherit}button:hover{opacity:.9}
+button.s{background:#8882;color:var(--t)}.tag{display:inline-block;background:#5b4bdb22;padding:2px 9px;border-radius:99px;font-size:12px;margin:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}small,.m{color:var(--m)}
+#toast{position:fixed;bottom:20px;right:20px;background:#222;color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:9}
+.msg{padding:8px 12px;border-radius:12px;margin:4px 0;max-width:75%;background:#8882}.msg.me{margin-left:auto;background:#5b4bdb55}
+pre{white-space:pre-wrap;font:inherit}.sk{height:80px;border-radius:16px;background:#8882;animation:p 1s infinite alternate}@keyframes p{to{opacity:.4}}
+</style></head><body>
+<nav id="nav"></nav><main id="app"></main><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');let token=localStorage.t||'',me=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api=async(p,o={})=>{const r=await fetch('/api'+p,{method:o.method||(o.body?'POST':'GET'),headers:{'Content-Type':'application/json',...(token&&{Authorization:'Bearer '+token})},body:o.body&&JSON.stringify(o.body)});
+  const d=await r.json().catch(()=>({}));if(!r.ok){if(r.status===401&&token)logout(true);throw new Error(d.error||'Error')}return d};
+const toast=(m)=>{const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2800)};
+const val=id=>document.getElementById(id).value,go=h=>location.hash=h;
+const wrap=fn=>async(...a)=>{try{await fn(...a)}catch(e){toast(e.message)}};
+function logout(q){token='';me=null;localStorage.removeItem('t');if(!q)toast('Logged out');go('#/login');nav()}
+function nav(){const L=[['home','Home'],['tutors','Find Tutors']];
+  if(me){L.push(['dashboard','Dashboard'],['exchange','Skill Exchange'],['bookings','Sessions'],['messages','Messages'],['community','Community'],['ai','AI Tools'],['become','Become a Tutor']);if(me.role==='admin')L.push(['admin','Admin'])}
+  else L.push(['community','Community']);
+  $('#nav').innerHTML='<b>🌉 SkillBridge</b>'+L.map(([h,t])=>`<a href="#/${h}">${t}</a>`).join('')+(me?`<a onclick="logout()">Logout (${esc(me.name.split(' ')[0])})</a>`:'<a href="#/login">Login</a><a href="#/signup">Sign Up</a>')}
+const guarded=['dashboard','exchange','bookings','messages','ai','become','admin'];
+async function route(){const r=(location.hash.slice(2)||'home').split('/');
+  if(token&&!me)try{me=await api('/me')}catch{}
+  nav();if(guarded.includes(r[0])&&!me){toast('Please log in first');return go('#/login')}
+  if(r[0]==='admin'&&me.role!=='admin'){toast('Admins only');return go('#/home')}
+  app.innerHTML='<div class="sk"></div>';try{await(pages[r[0]]||pages.home)(r[1])}catch(e){app.innerHTML=`<div class="card">Error: ${esc(e.message)}</div>`}}
+addEventListener('hashchange',route);
+const tutorCard=t=>`<div class="card"><b>${esc(t.tutor.name)}</b> <small>· ${esc(t.tutor.college)}</small><br><span class="tag">${esc(t.skill)}</span><span class="tag">${esc(t.level)}</span><span class="tag">${esc(t.lang)}</span>
+ <p class="m">${esc(t.desc)}</p>⭐ ${t.rating.toFixed(1)} · ${t.students} students · <b>${t.price?'₹'+t.price:'Free'}</b><br><small>Days: ${t.days.join(', ')||'—'}</small>
+ <div class="row" style="margin-top:8px"><button onclick="book('${t.id}')">Book Session</button><button class="s" onclick="go('#/messages/${t.userId}')">Message</button></div></div>`;
+const pages={
+ async home(){const t=(await api('/tutors')).slice(0,3);app.innerHTML=`<div class="hero"><h1>Learn Together, Teach Together</h1><p>Free & affordable peer tutoring and skill exchange for students.</p>
+  <input id="hq" placeholder="Search a skill (Python, UI/UX…)" style="max-width:420px"> <button style="background:#fff;color:#5b4bdb" onclick="go('#/tutors/'+encodeURIComponent(val('hq')))">Search</button></div>
+  <h2>Popular categories</h2><div class="row">${['Python','Machine Learning','Web Development','UI/UX','Interview Preparation','DBMS'].map(s=>`<button class="s" onclick="go('#/tutors/${encodeURIComponent(s)}')">${s}</button>`).join('')}</div>
+  <h2>Featured tutors</h2><div class="grid">${t.map(tutorCard).join('')}</div>
+  <h2>How it works</h2><div class="grid"><div class="card">1️⃣ Sign up & list skills</div><div class="card">2️⃣ Find a tutor or exchange match</div><div class="card">3️⃣ Book & meet online (Jitsi)</div></div>`},
+ async tutors(q){q=decodeURIComponent(q||'');app.innerHTML=`<h2>Find a Tutor</h2><div class="card row"><input id="fq" placeholder="Skill" value="${esc(q)}"><select id="ff"><option value="">Free & Paid</option><option value="1">Free only</option></select>
+  <input id="fp" type="number" placeholder="Max price ₹"><select id="fd"><option value="">Any day</option>${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<option>${d}</option>`).join('')}</select><select id="fr"><option value="">Any rating</option><option value="4">4+</option></select>
+  <button onclick="pages.runF()">Filter</button></div><div id="tl" class="grid"></div>`;await pages.runF()},
+ runF:wrap(async()=>{const qs=new URLSearchParams({q:val('fq'),free:val('ff'),maxPrice:val('fp'),day:val('fd'),minRating:val('fr')});
+  const t=await api('/tutors?'+qs);$('#tl').innerHTML=t.map(tutorCard).join('')||'<div class="card">No tutors match. Try fewer filters.</div>'}),
+ login(){app.innerHTML=`<div class="card" style="max-width:380px;margin:auto"><h2>Login</h2><input id="e" placeholder="Email"><input id="p" type="password" placeholder="Password"><button onclick="auth('login')">Login</button>
+  <p class="m"><small>Demo: aarav@demo.test / Demo@123 · Admin: admin@skillbridge.test / Admin@123</small></p></div>`},
+ signup(){app.innerHTML=`<div class="card" style="max-width:420px;margin:auto"><h2>Create account</h2><input id="n" placeholder="Full name"><input id="e" placeholder="Email"><input id="p" type="password" placeholder="Password (8+, letters & numbers)">
+  <input id="c" placeholder="College / University"><input id="k" placeholder="Skills you know (comma separated)"><input id="w" placeholder="Skills you want to learn"><button onclick="auth('register')">Sign Up</button></div>`},
+ async dashboard(){const [b,rec]=await Promise.all([api('/bookings'),api('/ai/recommend')]);const up=b.filter(x=>x.status==='confirmed');
+  app.innerHTML=`<h2>Welcome, ${esc(me.name)} 👋</h2><div class="grid"><div class="card"><h3>${me.xp}</h3>XP points</div><div class="card"><h3>${up.length}</h3>Upcoming sessions</div><div class="card"><h3>${b.length}</h3>Total bookings</div></div>
+  <div class="card"><b>Role:</b> ${me.role} <button class="s" onclick="setRole('${me.role==='tutor'?'learner':'tutor'}')">Switch to ${me.role==='tutor'?'learner':'tutor'}</button></div>
+  <div class="card"><b>Recommended skills</b><br>${rec.map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>
+  <div class="card"><b>Next sessions</b>${up.slice(0,3).map(x=>`<p>${esc(x.skill)} — ${x.date} ${x.slot} <a href="${esc(x.link)}" target="_blank">Join</a></p>`).join('')||'<p class="m">No sessions yet. Find a tutor!</p>'}</div>`},
+ async bookings(){const b=await api('/bookings');app.innerHTML='<h2>My Sessions</h2>'+(b.map(x=>`<div class="card"><b>${esc(x.skill)}</b> — ${x.date} at ${x.slot} <span class="tag">${x.status}</span> ${x.status==='confirmed'?`<a href="${esc(x.link)}" target="_blank">Join</a> <button class="s" onclick="cancelB('${x.id}')">Cancel</button>`:''}</div>`).join('')||'<div class="card">No sessions yet.</div>')},
+ async become(){const mine=await api('/tutors/mine');app.innerHTML=`<h2>Become a Tutor</h2><div class="card"><input id="s" placeholder="Skill to teach"><textarea id="d" placeholder="Describe what you teach"></textarea>
+  <div class="row"><select id="lv"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select><input id="l" placeholder="Language" value="English"><input id="pr" type="number" min="0" placeholder="Price ₹ (0 = free)" value="0"></div>
+  <input id="dy" placeholder="Available days e.g. Mon,Wed,Sat"><button onclick="pubT()">Submit for approval</button></div><h3>My listings</h3>${mine.map(t=>`<div class="card">${esc(t.skill)} <span class="tag">${t.status}</span></div>`).join('')||'<p class="m">None yet.</p>'}`},
+ async exchange(){const [m,ex]=await Promise.all([api('/exchanges/matches'),api('/exchanges')]);
+  app.innerHTML=`<h2>Skill Exchange</h2><p class="m">People who know what you want to learn — and want what you know.</p>${m.map(u=>`<div class="card"><b>${esc(u.name)}</b> knows ${u.known.map(k=>`<span class="tag">${esc(k)}</span>`).join('')} wants ${u.want.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}<br><button onclick="reqEx('${u.id}')">Send exchange request</button></div>`).join('')||'<div class="card">No matches yet. Update your skills on signup.</div>'}
+  <h3>Requests</h3>${ex.map(e=>`<div class="card">${esc(e.fromUser.name)} → ${esc(e.toUser.name)} <span class="tag">${e.status}</span> ${e.to===me.id&&e.status==='pending'?`<button onclick="ansEx('${e.id}','accepted')">Accept</button> <button class="s" onclick="ansEx('${e.id}','rejected')">Reject</button>`:''}</div>`).join('')}`},
+ async community(){const p=await api('/posts');app.innerHTML=`<h2>Community</h2>${me?`<div class="card"><input id="pt" placeholder="Title / question"><textarea id="pb" placeholder="Details"></textarea><button onclick="post()">Post</button></div>`:'<p class="m">Log in to post.</p>'}
+  ${p.map(x=>`<div class="card"><b>${esc(x.title)}</b><p>${esc(x.body)}</p><small>by ${esc(x.author?.name)}</small> ${me?`<button class="s" onclick="like('${x.id}')">👍 ${x.likes}</button> <button class="s" onclick="rep('${x.id}')">Report</button>`:''}</div>`).join('')}`},
+ async messages(uid){const us=await api('/users');app.innerHTML=`<h2>Messages</h2><div class="row"><div style="flex:1">${us.map(u=>`<div class="card" style="cursor:pointer;${u.id===uid?'outline:2px solid var(--p)':''}" onclick="go('#/messages/${u.id}')">${esc(u.name)}</div>`).join('')}</div>
+  <div style="flex:3"><div class="card" id="chat" style="min-height:240px">${uid?'':'Pick someone to chat with.'}</div>${uid?`<div class="row"><input id="mt" placeholder="Type a message…" style="flex:4"><button onclick="send('${uid}')">Send</button></div>`:''}</div></div>`;
+  if(uid){await pages.load(uid);clearInterval(window.poll);window.poll=setInterval(()=>location.hash.includes('messages/')?pages.load(uid):clearInterval(window.poll),3000)}},
+ load:async uid=>{const m=await api('/messages/'+uid);const c=$('#chat');if(c)c.innerHTML=m.map(x=>`<div class="msg ${x.from===me.id?'me':''}">${esc(x.text)}<br><small>${new Date(x.created).toLocaleTimeString()}</small></div>`).join('')||'Say hi 👋'},
+ ai(){app.innerHTML=`<h2>AI Tools</h2><div class="card"><h3>Roadmap generator</h3><textarea id="g" placeholder="I am a 2nd-year B.Tech student and want to learn Python and Machine Learning"></textarea><button onclick="ask('roadmap')">Generate roadmap</button><pre id="ro"></pre></div>
+  <div class="card"><h3>Learning assistant</h3><input id="aq" placeholder="Ask a technical question"><button onclick="ask('chat')">Ask</button><pre id="ac"></pre></div>`},
+ async admin(){const s=await api('/admin/stats');app.innerHTML=`<h2>Admin</h2><div class="grid">${['users','tutors','bookings','posts','reports'].map(k=>`<div class="card"><h3>${s[k]}</h3>${k}</div>`).join('')}</div><h3>Pending tutor listings</h3>
+  ${s.pending.map(t=>`<div class="card">${esc(t.skill)} — ${esc(t.desc)}<br><button onclick="appr('${t.id}','approved')">Approve</button> <button class="s" onclick="appr('${t.id}','rejected')">Reject</button></div>`).join('')||'<p class="m">Nothing pending.</p>'}`}};
+Object.assign(window,{pages,go,logout,
+ auth:wrap(async k=>{const b=k==='login'?{email:val('e'),password:val('p')}:{name:val('n'),email:val('e'),password:val('p'),college:val('c'),known:val('k'),want:val('w')};
+  const d=await api('/auth/'+k,{body:b});token=d.token;localStorage.t=token;me=d.user;toast('Welcome!');go('#/dashboard');nav()}),
+ book:wrap(async tid=>{if(!me){toast('Log in to book');return go('#/login')}const date=prompt('Date (YYYY-MM-DD):',new Date(Date.now()+864e5).toISOString().slice(0,10));if(!date)return;
+  const slot=prompt('Time slot: 10:00, 12:00, 16:00 or 18:00','10:00');if(!slot)return;await api('/bookings',{body:{tutorId:tid,date,slot}});toast('Booked! 🎉');go('#/bookings')}),
+ cancelB:wrap(async i=>{if(!confirm('Cancel this session?'))return;await api('/bookings/'+i+'/cancel',{method:'PATCH'});route()}),
+ pubT:wrap(async()=>{await api('/tutors',{body:{skill:val('s'),desc:val('d'),price:val('pr'),days:val('dy'),lang:val('l'),level:val('lv')}});toast('Submitted for admin approval');me=await api('/me');route()}),
+ setRole:wrap(async r=>{me=await api('/me',{method:'PATCH',body:{role:r}});route()}),
+ reqEx:wrap(async u=>{await api('/exchanges',{body:{to:u}});toast('Request sent');route()}),
+ ansEx:wrap(async(i,s)=>{await api('/exchanges/'+i,{method:'PATCH',body:{status:s}});route()}),
+ post:wrap(async()=>{await api('/posts',{body:{title:val('pt'),body:val('pb')}});route()}),
+ like:wrap(async i=>{await api('/posts/'+i+'/like',{method:'POST',body:{}});route()}),
+ rep:wrap(async i=>{await api('/posts/'+i+'/report',{method:'POST',body:{}});toast('Reported, thanks')}),
+ send:wrap(async u=>{const t=val('mt');if(!t.trim())return;await api('/messages',{body:{to:u,text:t}});$('#mt').value='';pages.load(u)}),
+ ask:wrap(async k=>{const o=k==='roadmap'?$('#ro'):$('#ac');o.textContent='Thinking…';const d=await api('/ai/'+k,{body:k==='roadmap'?{goal:val('g')}:{message:val('aq')}});o.textContent=d.text}),
+ appr:wrap(async(i,s)=>{await api('/admin/tutors/'+i,{method:'PATCH',body:{status:s}});route()})});
+route();
+</script></body></html>

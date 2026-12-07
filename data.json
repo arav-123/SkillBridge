@@ -1,0 +1,171 @@
+{
+ "users": [
+  {
+   "id": "mxd91jg3f05k",
+   "name": "Admin",
+   "email": "admin@skillbridge.test",
+   "passwordHash": "$2a$10$r29iYJvOrblP4kXyD0EOo.172sJD2sGrZlwBC7FwWwhXQy0NO5Pky",
+   "college": "SkillBridge",
+   "known": [],
+   "want": [],
+   "role": "admin",
+   "xp": 0,
+   "created": 1796646675892
+  },
+  {
+   "id": "mxd91jke6x1c",
+   "name": "Aarav Patel",
+   "email": "aarav@demo.test",
+   "passwordHash": "$2a$10$I3wEy0gidGcDcJ0fwvaz2u5jJOCRFUSH1uBGdRP7FCjguYDAIbofK",
+   "college": "Marwadi University",
+   "known": [
+    "Python",
+    "DSA"
+   ],
+   "want": [
+    "UI/UX"
+   ],
+   "role": "learner",
+   "xp": 0,
+   "created": 1796646676046
+  },
+  {
+   "id": "mxd91jkes3dm",
+   "name": "Diya Shah",
+   "email": "diya@demo.test",
+   "passwordHash": "$2a$10$I3wEy0gidGcDcJ0fwvaz2u5jJOCRFUSH1uBGdRP7FCjguYDAIbofK",
+   "college": "LD College",
+   "known": [
+    "UI/UX",
+    "Graphic Design"
+   ],
+   "want": [
+    "Python"
+   ],
+   "role": "learner",
+   "xp": 0,
+   "created": 1796646676046
+  },
+  {
+   "id": "mxd91jkeneh1",
+   "name": "Rohan Mehta",
+   "email": "rohan@demo.test",
+   "passwordHash": "$2a$10$I3wEy0gidGcDcJ0fwvaz2u5jJOCRFUSH1uBGdRP7FCjguYDAIbofK",
+   "college": "GEC Rajkot",
+   "known": [
+    "Machine Learning",
+    "Python"
+   ],
+   "want": [
+    "Web Development"
+   ],
+   "role": "learner",
+   "xp": 0,
+   "created": 1796646676046
+  },
+  {
+   "id": "mxd94kkou4qj",
+   "name": "Aravind ",
+   "email": "rakeshrocky4568@gmail.com",
+   "passwordHash": "$2a$10$Iiv9Bnr1sEZMMSFWyPZQA.n.7nzIZ8zV82D0XqyiQHwMHdl7adq9u",
+   "college": "rk unversity",
+   "known": [
+    "all"
+   ],
+   "want": [
+    "to learn"
+   ],
+   "role": "learner",
+   "xp": 10,
+   "created": 1796646817502
+  }
+ ],
+ "tutors": [
+  {
+   "id": "mxd91jkenq7c",
+   "userId": "mxd91jke6x1c",
+   "skill": "Python",
+   "desc": "Python from zero to projects",
+   "price": 0,
+   "days": [
+    "Mon",
+    "Wed",
+    "Sat"
+   ],
+   "lang": "English",
+   "level": "Intermediate",
+   "online": true,
+   "rating": 4.539649254320232,
+   "students": 28,
+   "status": "approved",
+   "slots": [
+    "10:00",
+    "12:00",
+    "16:00",
+    "18:00"
+   ]
+  },
+  {
+   "id": "mxd91jke6l3y",
+   "userId": "mxd91jkes3dm",
+   "skill": "UI/UX Design",
+   "desc": "Figma, wireframes, portfolios",
+   "price": 199,
+   "days": [
+    "Tue",
+    "Thu",
+    "Sun"
+   ],
+   "lang": "Hindi",
+   "level": "Intermediate",
+   "online": true,
+   "rating": 4.951785057301956,
+   "students": 36,
+   "status": "approved",
+   "slots": [
+    "10:00",
+    "12:00",
+    "16:00",
+    "18:00"
+   ]
+  },
+  {
+   "id": "mxd91jkelmvc",
+   "userId": "mxd91jkeneh1",
+   "skill": "Machine Learning",
+   "desc": "ML with scikit-learn",
+   "price": 299,
+   "days": [
+    "Mon",
+    "Fri"
+   ],
+   "lang": "English",
+   "level": "Intermediate",
+   "online": true,
+   "rating": 4.534681584449409,
+   "students": 36,
+   "status": "approved",
+   "slots": [
+    "10:00",
+    "12:00",
+    "16:00",
+    "18:00"
+   ]
+  }
+ ],
+ "bookings": [],
+ "posts": [
+  {
+   "id": "mxd91jkena0v",
+   "userId": "mxd91jke6x1c",
+   "title": "Best way to learn DSA?",
+   "body": "Share your roadmap & resources!",
+   "likes": [],
+   "comments": [],
+   "created": 1796646676046
+  }
+ ],
+ "messages": [],
+ "exchanges": [],
+ "reports": []
+}
